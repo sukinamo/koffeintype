@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeedType - Typing Speed Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --text-color: #d1d1d1;
+            --accent-color: #e2b714;
+            --correct-color: #d1d1d1;
+            --incorrect-color: #ca4754;
+            --extra-color: #7e7e7e;
+            --caret-color: #e2b714;
+            --sub-alt-color: #2a2a2a;
+            --menu-bg: rgba(42, 42, 42, 0.95);
+        }
+
+        .theme-light {
+            --bg-color: #ffffff;
+            --text-color: #2a2a2a;
+            --accent-color: #007acc;
+            --correct-color: #2a2a2a;
+            --incorrect-color: #ca4754;
+            --extra-color: #7e7e7e;
+            --caret-color: #007acc;
+            --sub-alt-color: #f5f5f5;
+            --menu-bg: rgba(245, 245, 245, 0.95);
+        }
+
+        .theme-blue {
+            --bg-color: #0d2b45;
+            --text-color: #c2c7c7;
+            --accent-color: #ffcc66;
+            --correct-color: #c2c7c7;
+            --incorrect-color: #ff5454;
+            --extra-color: #7e7e7e;
+            --caret-color: #ffcc66;
+            --sub-alt-color: #1d3b58;
+            --menu-bg: rgba(29, 59, 88, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--sub-alt-color);
+        }
+
+        .active {
+            color: var(--accent-color);
+        }
+
+        main {
+            width: 100%;
+            max-width: 1000px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .test-container {
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .words-container {
+            background-color: var(--sub-alt-color);
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            line-height: 1.8;
+            min-height: 150px;
+            position: relative;
+        }
+
+        .word {
+            display: inline-block;
+            margin-right: 10px;
+            margin-bottom: 5px;
+        }
+
+        .letter {
+            display: inline-block;
+        }
+
+        .correct {
+            color: var(--correct-color);
+        }
+
+        .incorrect {
+            color: var(--incorrect-color);
+            text-decoration: underline;
+        }
+
+        .extra {
+            color: var(--extra-color);
+        }
+
+        .current {
+            background-color: rgba(226, 183, 20, 0.2);
+            border-radius: 2px;
+        }
+
+        .input-area {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            background-color: var(--sub-alt-color);
+            border: 2px solid var(--accent-color);
+            border-radius: 5px;
+            color: var(--text-color);
+            outline: none;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .result-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .result-label {
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+
+        .personal-best {
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        .pb-value {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            opacity: 0.9;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--extra-color);
+            font-size: 0.9rem;
+        }
+
+        /* Settings Menu */
+        .settings-menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--menu-bg);
+            border-radius: 10px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .settings-menu h2 {
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            text-align: center;
+        }
+
+        .settings-section {
+            margin-bottom: 25px;
+        }
+
+        .settings-section h3 {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .settings-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .settings-option {
+            background-color: var(--bg-color);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .settings-option:hover {
+            background-color: var(--sub-alt-color);
+        }
+
+        .settings-option.active {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        .close-settings {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .stats, .result-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .words-container {
+                font-size: 1.2rem;
+            }
+            
+            .settings-menu {
+                padding: 20px;
+            }
+            
+            .settings-options {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="settings-menu" id="settings-menu">
+        <button class="close-settings" id="close-settings">×</button>
+        <h2>Einstellungen</h2>
+        
+        <div class="settings-section">
+            <h3>Testmodus</h3>
+            <div class="settings-options">
+                <div class="settings-option active" data-mode="time">Zeit</div>
+                <div class="settings-option" data-mode="words">Wörter</div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3>Zeitlimit</h3>
+            <div class="settings-options" id="time-options">
+                <div class="settings-option active" data-value="15">15s</div>
+                <div class="settings-option" data-value="30">30s</div>
+                <div class="settings-option" data-value="60">60s</div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3>Wörteranzahl</h3>
+            <div class="settings-options" id="word-options">
+                <div class="settings-option" data-value="10">10 Wörter</div>
+                <div class="settings-option" data-value="25">25 Wörter</div>
+                <div class="settings-option" data-value="50">50 Wörter</div>
+                <div class="settings-option" data-value="100">100 Wörter</div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3>Thema</h3>
+            <div class="settings-options">
+                <div class="settings-option active" data-theme="dark">Dark</div>
+                <div class="settings-option" data-theme="light">Light</div>
+                <div class="settings-option" data-theme="blue">Blue</div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3>Sprache</h3>
+            <div class="settings-options">
+                <div class="settings-option active" data-lang="de">Deutsch</div>
+                <div class="settings-option" data-lang="en">English</div>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">SpeedType</div>
+        <div class="controls">
+            <button id="open-settings">Einstellungen (ESC)</button>
+            <button id="restart-header">Neustarten (Tab)</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="test-container">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="wpm">0</div>
+                    <div class="stat-label">WPM</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="accuracy">100%</div>
+                    <div class="stat-label">Genauigkeit</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="timer">15</div>
+                    <div class="stat-label" id="timer-label">Sekunden</div>
+                </div>
+            </div>
+
+            <div class="words-container" id="words-container">
+                <!-- Words will be inserted here by JavaScript -->
+            </div>
+
+            <input type="text" class="input-area" id="typing-input" placeholder="Beginne hier zu tippen... (ESC für Einstellungen, Tab zum Neustarten)">
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <h2>Test abgeschlossen!</h2>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-value" id="result-wpm">0</div>
+                    <div class="result-label">WPM</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value" id="result-accuracy">100%</div>
+                    <div class="result-label">Genauigkeit</div>
+                </div>
+            </div>
+            <div class="personal-best">
+                Persönliche Bestleistung: <span class="pb-value" id="personal-best">0 WPM</span>
+            </div>
+            <button class="restart-btn" id="restart-btn">Erneut versuchen</button>
+        </div>
+    </main>
+
+    <footer>
+        Erstellt mit HTML, CSS und JavaScript | Daten werden in Cookies gespeichert
+    </footer>
+
+    <script>
+        // Wortlisten für verschiedene Sprachen
+        const wordLists = {
+            de: [
+                "Haus", "Auto", "Baum", "Blume", "Buch", "Stuhl", "Tisch", "Fenster", "Tür", "Lampe",
+                "Computer", "Maus", "Tastatur", "Bildschirm", "Telefon", "Uhr", "Stift", "Papier", "Wasser", "Feuer",
+                "Erde", "Luft", "Sonne", "Mond", "Stern", "Wolke", "Regen", "Schnee", "Wind", "Welle",
+                "Berg", "Tal", "Fluss", "See", "Meer", "Strand", "Sand", "Stein", "Gras", "Wald",
+                "Tier", "Hund", "Katze", "Vogel", "Fisch", "Pferd", "Kuh", "Schaf", "Huhn", "Ei",
+                "Mensch", "Kind", "Frau", "Mann", "Freund", "Familie", "Schule", "Lehrer", "Schüler", "Buchstabe",
+                "Zahl", "Farbe", "Musik", "Lied", "Film", "Bild", "Foto", "Kamera", "Spiel", "Sport",
+                "Ball", "Tor", "Sieg", "Niederlage", "Arbeit", "Beruf", "Geld", "Zeit", "Tag", "Nacht",
+                "Woche", "Monat", "Jahr", "Jahrhundert", "Welt", "Land", "Stadt", "Dorf", "Straße", "Platz",
+                "Gebäude", "Brücke", "Park", "Garten", "Blume", "Obst", "Gemüse", "Brot", "Käse", "Fleisch",
+                "Reis", "Nudeln", "Kaffee", "Tee", "Milch", "Saft", "Wasser", "Wein", "Bier", "Saft"
+            ],
+            en: [
+                "house", "car", "tree", "flower", "book", "chair", "table", "window", "door", "lamp",
+                "computer", "mouse", "keyboard", "screen", "phone", "clock", "pen", "paper", "water", "fire",
+                "earth", "air", "sun", "moon", "star", "cloud", "rain", "snow", "wind", "wave",
+                "mountain", "valley", "river", "lake", "sea", "beach", "sand", "stone", "grass", "forest",
+                "animal", "dog", "cat", "bird", "fish", "horse", "cow", "sheep", "chicken", "egg",
+                "human", "child", "woman", "man", "friend", "family", "school", "teacher", "student", "letter",
+                "number", "color", "music", "song", "movie", "picture", "photo", "camera", "game", "sport",
+                "ball", "goal", "victory", "defeat", "work", "job", "money", "time", "day", "night",
+                "week", "month", "year", "century", "world", "country", "city", "village", "street", "square",
+                "building", "bridge", "park", "garden", "flower", "fruit", "vegetable", "bread", "cheese", "meat",
+                "rice", "pasta", "coffee", "tea", "milk", "juice", "water", "wine", "beer", "soda"
+            ]
+        };
+
+        // App-Zustand
+        const state = {
+            currentLanguage: 'de',
+            currentTheme: 'dark',
+            testMode: 'time', // 'time' oder 'words'
+            testDuration: 15, // in Sekunden
+            wordCount: 25, // Anzahl der Wörter für Wort-Modus
+            isTestRunning: false,
+            isTestFinished: false,
+            startTime: null,
+            timerInterval: null,
+            currentWordIndex: 0,
+            currentLetterIndex: 0,
+            correctChars: 0,
+            incorrectChars: 0,
+            extraChars: 0,
+            missedChars: 0,
+            words: [],
+            personalBest: 0
+        };
+
+        // DOM-Elemente
+        const wordsContainer = document.getElementById('words-container');
+        const typingInput = document.getElementById('typing-input');
+        const wpmDisplay = document.getElementById('wpm');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const timerDisplay = document.getElementById('timer');
+        const timerLabel = document.getElementById('timer-label');
+        const resultScreen = document.getElementById('result-screen');
+        const resultWpm = document.getElementById('result-wpm');
+        const resultAccuracy = document.getElementById('result-accuracy');
+        const personalBestDisplay = document.getElementById('personal-best');
+        const restartBtn = document.getElementById('restart-btn');
+        const restartHeaderBtn = document.getElementById('restart-header');
+        const settingsMenu = document.getElementById('settings-menu');
+        const overlay = document.getElementById('overlay');
+        const openSettingsBtn = document.getElementById('open-settings');
+        const closeSettingsBtn = document.getElementById('close-settings');
+        const timeOptions = document.getElementById('time-options');
+        const wordOptions = document.getElementById('word-options');
+
+        // Initialisierung
+        function init() {
+            loadPersonalBest();
+            loadSettings();
+            generateWords();
+            setupEventListeners();
+            updateDisplay();
+            updateTimerLabel();
+            
+            // Fokus auf Eingabefeld setzen
+            typingInput.focus();
+        }
+
+        // Einstellungen aus Cookies laden
+        function loadSettings() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'speedtype_settings') {
+                    const settings = JSON.parse(decodeURIComponent(value));
+                    state.currentLanguage = settings.language || 'de';
+                    state.currentTheme = settings.theme || 'dark';
+                    state.testMode = settings.testMode || 'time';
+                    state.testDuration = settings.testDuration || 15;
+                    state.wordCount = settings.wordCount || 25;
+                    
+                    // UI entsprechend aktualisieren
+                    updateSettingsUI();
+                    applyTheme();
+                    break;
+                }
+            }
+        }
+
+        // Einstellungen in Cookies speichern
+        function saveSettings() {
+            const settings = {
+                language: state.currentLanguage,
+                theme: state.currentTheme,
+                testMode: state.testMode,
+                testDuration: state.testDuration,
+                wordCount: state.wordCount
+            };
+            
+            document.cookie = `speedtype_settings=${encodeURIComponent(JSON.stringify(settings))}; max-age=31536000; path=/`;
+        }
+
+        // UI der Einstellungen aktualisieren
+        function updateSettingsUI() {
+            // Testmodus
+            document.querySelectorAll('[data-mode]').forEach(option => {
+                if (option.dataset.mode === state.testMode) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+            
+            // Zeitoptionen
+            document.querySelectorAll('#time-options .settings-option').forEach(option => {
+                if (parseInt(option.dataset.value) === state.testDuration) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+            
+            // Wortoptionen
+            document.querySelectorAll('#word-options .settings-option').forEach(option => {
+                if (parseInt(option.dataset.value) === state.wordCount) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+            
+            // Theme
+            document.querySelectorAll('[data-theme]').forEach(option => {
+                if (option.dataset.theme === state.currentTheme) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+            
+            // Sprache
+            document.querySelectorAll('[data-lang]').forEach(option => {
+                if (option.dataset.lang === state.currentLanguage) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+            
+            // Sichtbarkeit der Optionen basierend auf Testmodus
+            if (state.testMode === 'time') {
+                timeOptions.style.display = 'flex';
+                wordOptions.style.display = 'none';
+                timerDisplay.textContent = state.testDuration;
+                timerLabel.textContent = 'Sekunden';
+            } else {
+                timeOptions.style.display = 'none';
+                wordOptions.style.display = 'flex';
+                timerDisplay.textContent = state.wordCount;
+                timerLabel.textContent = 'Wörter';
+            }
+        }
+
+        // Theme anwenden
+        function applyTheme() {
+            // Aktuelles Theme entfernen
+            document.body.classList.remove('theme-light', 'theme-blue');
+            
+            // Neues Theme anwenden
+            if (state.currentTheme !== 'dark') {
+                document.body.classList.add(`theme-${state.currentTheme}`);
+            }
+        }
+
+        // Persönliche Bestleistung aus Cookies laden
+        function loadPersonalBest() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'speedtype_pb') {
+                    state.personalBest = parseInt(value) || 0;
+                    break;
+                }
+            }
+        }
+
+        // Persönliche Bestleistung in Cookies speichern
+        function savePersonalBest(wpm) {
+            if (wpm > state.personalBest) {
+                state.personalBest = wpm;
+                document.cookie = `speedtype_pb=${wpm}; max-age=31536000; path=/`; // 1 Jahr Gültigkeit
+            }
+        }
+
+        // Wörter für den Test generieren
+        function generateWords() {
+            const wordList = wordLists[state.currentLanguage];
+            state.words = [];
+            
+            // Genug Wörter für den Test generieren
+            const wordCount = state.testMode === 'time' ? 100 : state.wordCount;
+            
+            for (let i = 0; i < wordCount; i++) {
+                const randomIndex = Math.floor(Math.random() * wordList.length);
+                state.words.push(wordList[randomIndex]);
+            }
+            
+            renderWords();
+        }
+
+        // Wörter im Container rendern
+        function renderWords() {
+            wordsContainer.innerHTML = '';
+            
+            state.words.forEach((word, wordIndex) => {
+                const wordElement = document.createElement('div');
+                wordElement.className = 'word';
+                
+                if (wordIndex === state.currentWordIndex) {
+                    wordElement.classList.add('current');
+                }
+                
+                for (let i = 0; i < word.length; i++) {
+                    const letterElement = document.createElement('span');
+                    letterElement.className = 'letter';
+                    letterElement.textContent = word[i];
+                    
+                    // Markiere bereits getippte Buchstaben
+                    if (wordIndex < state.currentWordIndex) {
+                        letterElement.classList.add('correct');
+                    } else if (wordIndex === state.currentWordIndex && i < state.currentLetterIndex) {
+                        letterElement.classList.add('correct');
+                    }
+                    
+                    wordElement.appendChild(letterElement);
+                }
+                
+                wordsContainer.appendChild(wordElement);
+            });
+        }
+
+        // Event-Listener einrichten
+        function setupEventListeners() {
+            // Tastatureingabe
+            typingInput.addEventListener('input', handleTyping);
+            
+            // Tab-Taste zum Neustarten
+            typingInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    resetTest();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    openSettings();
+                }
+            });
+            
+            // ESC-Taste für Einstellungen
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    if (settingsMenu.style.display === 'block') {
+                        closeSettings();
+                    } else {
+                        openSettings();
+                    }
+                }
+            });
+            
+            // Neustart-Buttons
+            restartBtn.addEventListener('click', resetTest);
+            restartHeaderBtn.addEventListener('click', resetTest);
+            
+            // Einstellungen-Menü
+            openSettingsBtn.addEventListener('click', openSettings);
+            closeSettingsBtn.addEventListener('click', closeSettings);
+            overlay.addEventListener('click', closeSettings);
+            
+            // Einstellungsoptionen
+            document.querySelectorAll('.settings-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const parent = this.parentElement;
+                    
+                    // Entferne aktive Klasse von allen Geschwisterelementen
+                    parent.querySelectorAll('.settings-option').forEach(sibling => {
+                        sibling.classList.remove('active');
+                    });
+                    
+                    // Füge aktive Klasse zum geklickten Element hinzu
+                    this.classList.add('active');
+                    
+                    // Aktualisiere Einstellungen basierend auf der Option
+                    if (this.dataset.mode) {
+                        state.testMode = this.dataset.mode;
+                        updateTimerLabel();
+                    } else if (this.dataset.value && this.parentElement.id === 'time-options') {
+                        state.testDuration = parseInt(this.dataset.value);
+                        timerDisplay.textContent = state.testDuration;
+                    } else if (this.dataset.value && this.parentElement.id === 'word-options') {
+                        state.wordCount = parseInt(this.dataset.value);
+                        timerDisplay.textContent = state.wordCount;
+                    } else if (this.dataset.theme) {
+                        state.currentTheme = this.dataset.theme;
+                        applyTheme();
+                    } else if (this.dataset.lang) {
+                        state.currentLanguage = this.dataset.lang;
+                        resetTest();
+                    }
+                    
+                    // UI aktualisieren
+                    updateSettingsUI();
+                    
+                    // Einstellungen speichern
+                    saveSettings();
+                });
+            });
+        }
+
+        // Timer-Label aktualisieren basierend auf Testmodus
+        function updateTimerLabel() {
+            if (state.testMode === 'time') {
+                timerLabel.textContent = 'Sekunden';
+                timerDisplay.textContent = state.testDuration;
+            } else {
+                timerLabel.textContent = 'Wörter';
+                timerDisplay.textContent = state.wordCount;
+            }
+        }
+
+        // Einstellungen öffnen
+        function openSettings() {
+            settingsMenu.style.display = 'block';
+            overlay.style.display = 'block';
+            typingInput.blur();
+        }
+
+        // Einstellungen schließen
+        function closeSettings() {
+            settingsMenu.style.display = 'none';
+            overlay.style.display = 'none';
+            typingInput.focus();
+        }
+
+        // Tastatureingabe verarbeiten
+        function handleTyping(e) {
+            if (state.isTestFinished) return;
+            
+            // Test starten, wenn noch nicht läuft
+            if (!state.isTestRunning) {
+                startTest();
+            }
+            
+            const input = e.target.value;
+            const currentWord = state.words[state.currentWordIndex];
+            
+            // Leerzeichen zum nächsten Wort wechseln
+            if (input.endsWith(' ')) {
+                // Überprüfe, ob das aktuelle Wort korrekt getippt wurde
+                const typedWord = input.trim();
+                
+                if (typedWord === currentWord) {
+                    state.correctChars += currentWord.length;
+                } else {
+                    state.incorrectChars += Math.min(typedWord.length, currentWord.length);
+                    state.missedChars += Math.max(0, currentWord.length - typedWord.length);
+                    state.extraChars += Math.max(0, typedWord.length - currentWord.length);
+                }
+                
+                // Zum nächsten Wort wechseln
+                state.currentWordIndex++;
+                state.currentLetterIndex = 0;
+                typingInput.value = '';
+                
+                // Test beenden, wenn alle Wörter getippt wurden (Wort-Modus)
+                if (state.testMode === 'words' && state.currentWordIndex >= state.wordCount) {
+                    finishTest();
+                    return;
+                }
+                
+                // Test beenden, wenn alle Wörter getippt wurden (Zeit-Modus)
+                if (state.currentWordIndex >= state.words.length) {
+                    finishTest();
+                    return;
+                }
+                
+                renderWords();
+                updateWordCount();
+                return;
+            }
+            
+            // Aktuellen Buchstaben-Index aktualisieren
+            state.currentLetterIndex = input.length;
+            
+            // Buchstaben-Feedback anzeigen
+            renderWords();
+            
+            // Aktuelle Statistik aktualisieren
+            updateStats();
+        }
+
+        // Wortzähler aktualisieren (für Wort-Modus)
+        function updateWordCount() {
+            if (state.testMode === 'words') {
+                const wordsLeft = state.wordCount - state.currentWordIndex;
+                timerDisplay.textContent = wordsLeft;
+            }
+        }
+
+        // Test starten
+        function startTest() {
+            state.isTestRunning = true;
+            state.startTime = new Date();
+            
+            if (state.testMode === 'time') {
+                // Timer starten (Zeit-Modus)
+                let timeLeft = state.testDuration;
+                timerDisplay.textContent = timeLeft;
+                
+                state.timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerDisplay.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        finishTest();
+                    }
+                }, 1000);
+            } else {
+                // Wortzähler aktualisieren (Wort-Modus)
+                updateWordCount();
+            }
+        }
+
+        // Test beenden
+        function finishTest() {
+            state.isTestRunning = false;
+            state.isTestFinished = true;
+            
+            // Timer stoppen
+            clearInterval(state.timerInterval);
+            
+            // Eingabe deaktivieren
+            typingInput.disabled = true;
+            
+            // Ergebnisse berechnen
+            const elapsedTime = state.testMode === 'time' 
+                ? state.testDuration / 60 // in Minuten
+                : (new Date() - state.startTime) / 1000 / 60; // in Minuten
+            
+            const totalChars = state.correctChars + state.incorrectChars + state.extraChars;
+            const correctWords = Math.floor(state.correctChars / 5); // Annahme: 5 Zeichen pro Wort
+            const wpm = Math.round(correctWords / elapsedTime);
+            const accuracy = totalChars > 0 
+                ? Math.round((state.correctChars / totalChars) * 100) 
+                : 100;
+            
+            // Ergebnisse anzeigen
+            resultWpm.textContent = wpm;
+            resultAccuracy.textContent = `${accuracy}%`;
+            personalBestDisplay.textContent = `${state.personalBest} WPM`;
+            
+            // Persönliche Bestleistung speichern
+            savePersonalBest(wpm);
+            
+            // Ergebnisbildschirm anzeigen
+            resultScreen.style.display = 'block';
+        }
+
+        // Statistik aktualisieren
+        function updateStats() {
+            if (!state.isTestRunning) return;
+            
+            const elapsedTime = (new Date() - state.startTime) / 1000 / 60; // in Minuten
+            const correctWords = Math.floor(state.correctChars / 5); // Annahme: 5 Zeichen pro Wort
+            const wpm = Math.round(correctWords / elapsedTime);
+            
+            const totalChars = state.correctChars + state.incorrectChars + state.extraChars;
+            const accuracy = totalChars > 0 
+                ? Math.round((state.correctChars / totalChars) * 100) 
+                : 100;
+            
+            wpmDisplay.textContent = wpm;
+            accuracyDisplay.textContent = `${accuracy}%`;
+        }
+
+        // Test zurücksetzen
+        function resetTest() {
+            // Zustand zurücksetzen
+            state.isTestRunning = false;
+            state.isTestFinished = false;
+            state.currentWordIndex = 0;
+            state.currentLetterIndex = 0;
+            state.correctChars = 0;
+            state.incorrectChars = 0;
+            state.extraChars = 0;
+            state.missedChars = 0;
+            
+            // Timer zurücksetzen
+            clearInterval(state.timerInterval);
+            
+            // Timer/Wortzähler zurücksetzen
+            if (state.testMode === 'time') {
+                timerDisplay.textContent = state.testDuration;
+            } else {
+                timerDisplay.textContent = state.wordCount;
+            }
+            
+            // Eingabe zurücksetzen
+            typingInput.value = '';
+            typingInput.disabled = false;
+            
+            // Neue Wörter generieren
+            generateWords();
+            
+            // Statistik zurücksetzen
+            wpmDisplay.textContent = '0';
+            accuracyDisplay.textContent = '100%';
+            
+            // Ergebnisbildschirm ausblenden
+            resultScreen.style.display = 'none';
+            
+            // Fokus auf Eingabefeld setzen
+            typingInput.focus();
+        }
+
+        // Anzeige aktualisieren
+        function updateDisplay() {
+            personalBestDisplay.textContent = `${state.personalBest} WPM`;
+        }
+
+        // App initialisieren, wenn DOM geladen ist
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
